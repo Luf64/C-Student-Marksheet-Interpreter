@@ -25,8 +25,12 @@ struct Marksheet{
   bool isCreated = 0;
   vector<string> colName;
   vector<string> colType;
-  vector<vector<string>> row;  
+  vector<vector<string>> row;
 };
+
+void printMarksheet(const Marksheet& variable);
+void writeOutputFile(const Marksheet& variable);
+
 int main (){
     Marksheet variable;
     variable.markbookName = "fileInput.ms";
@@ -59,9 +63,41 @@ void showMarksheet(){
 void insertRow(){
   cout<<"writeOutputFile function called\n";// change inside and also & variable
 }
-void printMarksheet(){
-  cout<<"writeOutputFile function called\n";// change inside and also & variable
+
+// Prints the marksheet on screen with column letters (A, B, C...) and row numbers (0, 1, 2...)
+// Input: variable (the marksheet data)
+// Output: displays the table on screen, or an error if no marksheet exists
+void printMarksheet(const Marksheet& variable) {
+    // stop if marksheet is not created yet
+    if (!variable.isCreated || variable.colName.empty()) {
+        cout << "Error: Marksheet not created.\n";
+        return;
+    }
+
+    // print column letters: -,A,B,C,...
+    cout << "-";
+    for (size_t i = 0; i < variable.colName.size(); i++) {
+        cout << "," << char('A' + i);
+    }
+    cout << "\n";
+
+    // print column names on row 0
+    cout << "0";
+    for (size_t i = 0; i < variable.colName.size(); i++) {
+        cout << "," << variable.colName[i];
+    }
+    cout << "\n";
+
+    // print each student row starting from row 1
+    for (size_t r = 0; r < variable.row.size(); r++) {
+        cout << (r + 1);
+        for (size_t c = 0; c < variable.row[r].size(); c++) {
+            cout << "," << variable.row[r][c];
+        }
+        cout << "\n";
+    }
 }
+
 void writeOutputFile(const Marksheet& variable){
   cout<<"writeOutputFile function called\n";
 }
