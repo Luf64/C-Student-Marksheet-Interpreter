@@ -41,7 +41,7 @@ struct Marksheet{
 void createFile();
 void showMarkbook();
 void createMarksheet();
-void showMarksheet();
+void showMarksheet(Marksheet& variable, string statement);
 void insertRow();
 void printMarksheet();
 void writeOutputFile(const Marksheet& variable);
@@ -84,8 +84,43 @@ void createFile(){
 void showMarkbook(){
   cout<<"x function called\n";
 }
-void createMarksheet(){
-  cout<<"y function called\n";
+void createMarksheet()
+{
+  if (variable.isCreated == true)
+  {
+      cout << " Error, marksheet exists" << endl;
+      return;
+  }
+
+  size_t start = 16;
+
+  size_t end = statement.find('(', start);
+
+  if (end == string::npos)
+  {
+      cout << "Error, invalid marksheet name. \n";
+      return;
+  }
+
+  string name = trim(statement.substr(start, end - start));
+
+  if (name.empty())
+  {
+      cout << "Error, missing marksheet name. \n";
+      return;
+  }
+
+  size_t pos = statement.find('{');
+  size_t endPos = statement.find('}');
+
+  if (pos == string::npos || endPos == string::npos || pos >= endPos)
+  {
+      cout << "Error, invalid column definitions. \n";
+      return;
+  }
+
+
+
 }
 void showMarksheet(){
   cout<<"z function called\n";
@@ -114,7 +149,7 @@ void executeStatement(Marksheet& sheet,string statement){
         showMarkbook();
     }
     else if (statement.find("CREATE MARKSHEET")==0){
-        createMarksheet();
+        createMarksheet(sheet, statement);
     }
     else if (statement.find("MARKSHEET") ==0){
         showMarksheet();
