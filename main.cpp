@@ -84,43 +84,34 @@ void createFile(){
 void showMarkbook(){
   cout<<"x function called\n";
 }
-void createMarksheet()
+void createMarksheet(Marksheet& variable, string statement)
 {
   if (variable.isCreated == true)
   {
       cout << " Error, marksheet exists" << endl;
       return;
   }
-
   size_t start = 16;
-
   size_t end = statement.find('(', start);
-
   if (end == string::npos)
   {
       cout << "Error, invalid marksheet name. \n";
       return;
   }
-
   string name = trim(statement.substr(start, end - start));
-
   if (name.empty())
   {
       cout << "Error, missing marksheet name. \n";
       return;
   }
-
   size_t pos = statement.find('{');
   size_t endPos = statement.find('}');
-
   if (pos == string::npos || endPos == string::npos || pos >= endPos)
   {
       cout << "Error, invalid column definitions. \n";
       return;
   }
-
-  pos++
-
+  pos++;
   while (pos < endPos)
   {
       size_t q1 = statement.find ('"',pos);
@@ -145,31 +136,26 @@ void createMarksheet()
 
         string columnName = statement.substr(q1+1, q2-q1-1);
         string columnType = statement.substr(q3+1, q4-q3-1);
-
         variable.colName.push_back(columnName);
         variable.colType.push_back(columnType);
-
         pos = q4+1;
   }
-
   if (variable.colName.empty())
   {
-      cout << "Erroe, no columns found. \n";
+      cout << "Error, no columns found. \n";
       return;
   }
-
-  if (variable.colName.size() > MAX_COLUMNS
+  if (variable.colName.size() > MAX_COLUMNS)
       {
           variable.colName.clear();
           variable.colType.clear();
           cout << "Error, maximum 10 columns allowed. \n";
           return;
       }
-
   for (int i = 0; i < variable.colType.size(); i++)
     {
-        if (variable.colType{i} != "str" &&
-            variable.colType{1} != "int")
+        if (variable.colType[i] != "str" &&
+            variable.colType[i] != "int")
                 {
                     variable.colName.clear();
                     variable.colType.clear();
@@ -177,17 +163,23 @@ void createMarksheet()
                     return;
                 }
     }
-
     variable.sheetName = name;
     variable.isCreated = true;
-
     cout << "Marksheet created sucessfully \n";
-
 }
 
-void showMarksheet(){
-  cout<<"z function called\n";
+void showMarksheet(Marksheet& variable)
+{
+    if (variable.isCreated == false)
+    {
+        cout << "Error, no marksheet exists.\n";
+        return;
+    }
+
+    cout << variable.sheetName << endl;
 }
+
+
 void insertRow(){
   cout<<"a function called\n";
 }
@@ -215,7 +207,7 @@ void executeStatement(Marksheet& sheet,string statement){
         createMarksheet(sheet, statement);
     }
     else if (statement.find("MARKSHEET") ==0){
-        showMarksheet();
+        showMarksheet(sheet);
     }
     else if(statement.find("INSERT INTO")==0){
         insertRow();
