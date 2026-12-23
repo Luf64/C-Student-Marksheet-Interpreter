@@ -1,3 +1,5 @@
+
+
 // *********************************************************
 // Program: TT8L_G10_BryanYeohTeckHongL_HoongSiangEng_PhuaYewZhian_RyanTan.cpp
 // Course: CCP6114 Programming Fundamentals
@@ -16,23 +18,11 @@
 // HOONG SIANG ENG: CREATE FILE, store output in a vector, write the output file (no letters or row numbers)
 // *********************************************************
 
-
 #include <iostream>
 #include <string>
 #include <fstream>
 #include <vector>
 using namespace std;
-
-/* Function needed
-  Read, Output and Write file
-  Create markbook and view markbook name
-  Create marksheet and view marksheet name
-  Marksheet: Student name, Student ID, Subject, Marks
-  Marksheet Datas types: str, int (Max 10 columns)
-  Insert student row to marksheet then view in csv mode
-  Update/ Drop student rows and view marksheet
-  Count and output length of student rows in the marksheet
-*/
 
 const int MAX_COLUMNS = 10;
 
@@ -46,6 +36,19 @@ struct Marksheet{
   vector<string> colType;
   vector<vector<string>> row;
 };
+
+//void
+void createFile();
+void showMarkbook();
+void createMarksheet();
+void showMarksheet();
+void insertRow();
+void printMarksheet();
+void writeOutputFile(const Marksheet& variable);
+string trim (string text);
+bool is_Blank(char B);
+void executeStatement(Marksheet& sheet,string statement);
+
 int main (){
     Marksheet variable;
     variable.markbookName = "fileInput.ms";
@@ -55,35 +58,86 @@ int main (){
       cout<<"Error: File "<< variable.markbookName << "not found.\n";
       return 1;
     }
-
     cout << "Input file opened successfully \n";
-    //Read and call here, my part (Phua)
-    //writeOutputFile(variable);
+    string line, statement;
+    while (getline(inputFile,line)){
+        line = trim(line);
+        if (line.empty()){
+            continue;
+        }
+        if (! statement.empty()){
+            statement += '\n';
+        }
+        statement +=line;
+        if (statement.back() == ';'){
+            executeStatement(variable,statement);
+            statement.clear();
+        }
+    }
+    writeOutputFile(variable);
     return 0;
 }
 
 void createFile(){
-  cout<<"writeOutputFile function called\n";// change inside and also & variable
+  cout<<"createFile function called\n";
 }
-
 void showMarkbook(){
-  cout<<"writeOutputFile function called\n";// change inside and also & variable
+  cout<<"x function called\n";
 }
-
 void createMarksheet(){
-  cout<<"writeOutputFile function called\n";// change inside and also & variable
+  cout<<"y function called\n";
 }
-
 void showMarksheet(){
-  cout<<"writeOutputFile function called\n";// change inside and also & variable
+  cout<<"z function called\n";
 }
-
 void insertRow(){
-  cout<<"writeOutputFile function called\n";// change inside and also & variable
+  cout<<"a function called\n";
 }
 void printMarksheet(){
-  cout<<"writeOutputFile function called\n";// change inside and also & variable
+  cout<<"b function called\n";
 }
 void writeOutputFile(const Marksheet& variable){
-  cout<<"writeOutputFile function called\n";
+  cout<<"c function called\n";
 }
+
+//Return True when char == (space, tab, line) end
+bool is_Blank(char B){
+    return B == ' '||B == '\t' || B == '\r'|| B == '\n';
+}
+void executeStatement(Marksheet& sheet,string statement){
+    cout<< "> "<< statement<< endl;
+    sheet.outputLine.push_back("> "+ statement);
+    if (statement.find("CREATE FILE")==0){
+        createFile();
+    }
+    else if (statement.find("MARKBOOKS")==0){
+        showMarkbook();
+    }
+    else if (statement.find("CREATE MARKSHEET")==0){
+        createMarksheet();
+    }
+    else if (statement.find("MARKSHEET") ==0){
+        showMarksheet();
+    }
+    else if(statement.find("INSERT INTO")==0){
+        insertRow();
+    }
+    else if(statement.find ("PRINT")==0){
+        printMarksheet();
+    }
+    else{
+        cout<<"Error: Unknown statement.\n"<< endl;
+    }
+}
+string trim(string text){
+    int start = 0;
+    int end = text.size();
+    while (start< end && is_Blank(text[start])){
+        start++;
+    }
+    while (end> start && is_Blank(text[end-1])){
+        end--;
+    }
+    return text.substr(start, end-start);
+}
+
