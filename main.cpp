@@ -86,12 +86,12 @@ void showMarkbook(){
 }
 void createMarksheet(Marksheet& variable, string statement)
 {
-  if (variable.isCreated == true)
+  if (variable.isCreated == true) //test if marksheet is already created or not
   {
       cout << " Error, marksheet exists" << endl;
       return;
   }
-  size_t start = 16;
+  size_t start = 16; //start position is after CREATE MARKSHEET
   size_t end = statement.find('(', start);
   if (end == string::npos)
   {
@@ -112,7 +112,7 @@ void createMarksheet(Marksheet& variable, string statement)
       return;
   }
   pos++;
-  while (pos < endPos)
+  while (pos < endPos) // accurately find where the columns start and stops in fileInput.ms
   {
       size_t q1 = statement.find ('"',pos);
       if (q1 == string::npos || q1 >= endPos)
@@ -168,7 +168,7 @@ void createMarksheet(Marksheet& variable, string statement)
     cout << "Marksheet created sucessfully \n";
 }
 
-void showMarksheet(Marksheet& variable)
+void showMarksheet(Marksheet& variable) // test display to make sure createMarksheet works, replace later
 {
     if (variable.isCreated == false)
     {
@@ -176,7 +176,16 @@ void showMarksheet(Marksheet& variable)
         return;
     }
 
-    cout << variable.sheetName << endl;
+    cout << "\nMarksheet Name: " << variable.sheetName << endl;
+    cout << "-----------------------------------\n";
+
+    for (int i = 0; i < variable.colName.size(); i++)
+    {
+        cout << variable.colName[i] << " : "
+             << variable.colType[i] << endl;
+    }
+
+    cout << "-----------------------------------\n";
 }
 
 
