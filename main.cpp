@@ -152,7 +152,7 @@ void createMarksheet(Marksheet& variable, string statement)
           cout << "Error, maximum 10 columns allowed. \n";
           return;
       }
-  for (int i = 0; i < variable.colType.size(); i++)
+  for (int i = 0; i < variable.colType.size(); i++) // check if column type is correct or not
     {
         if (variable.colType[i] != "str" &&
             variable.colType[i] != "int")
