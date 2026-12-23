@@ -119,6 +119,39 @@ void createMarksheet()
       return;
   }
 
+  pos++
+
+  while (pos < endPos)
+  {
+      size_t q1 = statement.find ('"',pos);
+      if (q1 == string::npos || q1 >= endPos)
+        break;
+
+      size_t q2 = statement.find ('"',q1+1);
+      if (q2 == string::npos || q2 >= endPos)
+        break;
+
+        size_t colon = statement.find (':',q2+1);
+      if (colon == string::npos || colon >= endPos)
+        break;
+
+        size_t q3 = statement.find ('"',colon+1);
+      if (q3 == string::npos || q3 >= endPos)
+        break;
+
+        size_t q4 = statement.find ('"',q3+1);
+      if (q4 == string::npos || q4 >= endPos)
+        break;
+
+        string columnName = statement.substr(q1+1, q2-q1-1);
+        string columnType = statement.substr(q3+1, q4-q3-1);
+
+        variable.colName.push_back(columnName);
+        variable.colType.push_back(columnType);
+  }
+
+
+
 
 
 }
