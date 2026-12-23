@@ -148,7 +148,23 @@ void createMarksheet()
 
         variable.colName.push_back(columnName);
         variable.colType.push_back(columnType);
+
+        pos = q4+1;
   }
+
+  if (variable.colName.empty())
+  {
+      cout << "Erroe, no columns found. \n";
+      return;
+  }
+
+  if (variable.colName.size() > MAX_COLUMNS
+      {
+          variable.colName.clear();
+          variable.colType.clear();
+          cout << "Error, maximum 10 columns allowed. \n";
+          return;
+      }
 
 
 
