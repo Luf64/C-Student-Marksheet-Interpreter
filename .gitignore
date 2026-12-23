@@ -1,5 +1,5 @@
-* .exe
-* .log
-* .tmp
-* .o
+*.exe
+*.log
+*.tmp
+*.o
 fileOutput*.txt
