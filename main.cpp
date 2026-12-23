@@ -96,7 +96,7 @@ void createMarksheet(Marksheet& variable, string statement)
       cout << "Error, invalid marksheet name. \n";
       return;
   }
-  string name = trim(statement.substr(start, end - start));
+  string name = statement.substr(start, end - start);
   if (name.empty())
   {
       cout << "Error, missing marksheet name. \n";
