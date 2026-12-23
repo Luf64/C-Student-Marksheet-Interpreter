@@ -44,24 +44,22 @@ void createMarksheet();
 void showMarksheet();
 void insertRow();
 void printMarksheet();
-void writeOutputFile(const Marksheet& variable);
-string trim (string text);
+void writeOutputFile(const Marksheet& sheet);
 bool is_Blank(char B);
 void executeStatement(Marksheet& sheet,string statement);
 
 int main (){
-    Marksheet variable;
-    variable.markbookName = "fileInput.ms";
-    ifstream inputFile(variable.markbookName);
+    Marksheet sheet;
+    sheet.markbookName = "fileInput.ms";
+    ifstream inputFile(sheet.markbookName);
     if (!inputFile)
     {
-      cout<<"Error: File "<< variable.markbookName << "not found.\n";
+      cout<<"Error: File "<< sheet.markbookName << "not found.\n";
       return 1;
     }
     cout << "Input file opened successfully \n";
     string line, statement;
     while (getline(inputFile,line)){
-        line = trim(line);
         if (line.empty()){
             continue;
         }
@@ -69,12 +67,12 @@ int main (){
             statement += '\n';
         }
         statement +=line;
-        if (statement.back() == ';'){
-            executeStatement(variable,statement);
+        if (line.find(';')!= string::npos){
+            executeStatement(sheet,statement);
             statement.clear();
         }
     }
-    writeOutputFile(variable);
+    writeOutputFile(sheet);
     return 0;
 }
 
@@ -96,7 +94,7 @@ void insertRow(){
 void printMarksheet(){
   cout<<"b function called\n";
 }
-void writeOutputFile(const Marksheet& variable){
+void writeOutputFile(const Marksheet& sheet){
   cout<<"c function called\n";
 }
 
@@ -129,15 +127,3 @@ void executeStatement(Marksheet& sheet,string statement){
         cout<<"Error: Unknown statement.\n"<< endl;
     }
 }
-string trim(string text){
-    int start = 0;
-    int end = text.size();
-    while (start< end && is_Blank(text[start])){
-        start++;
-    }
-    while (end> start && is_Blank(text[end-1])){
-        end--;
-    }
-    return text.substr(start, end-start);
-}
-
