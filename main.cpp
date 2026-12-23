@@ -166,11 +166,25 @@ void createMarksheet()
           return;
       }
 
+  for (int i = 0; i < variable.colType.size(); i++)
+    {
+        if (variable.colType{i} != "str" &&
+            variable.colType{1} != "int")
+                {
+                    variable.colName.clear();
+                    variable.colType.clear();
+                    cout << "Error, invalid data type. \n";
+                    return;
+                }
+    }
 
+    variable.sheetName = name;
+    variable.isCreated = true;
 
-
+    cout << "Marksheet created sucessfully \n";
 
 }
+
 void showMarksheet(){
   cout<<"z function called\n";
 }
