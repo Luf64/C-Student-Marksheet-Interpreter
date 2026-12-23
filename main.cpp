@@ -41,7 +41,7 @@ struct Marksheet{
 void createFile();
 void showMarkbook();
 void createMarksheet();
-void showMarksheet();
+void showMarksheet(Marksheet& variable, string statement);
 void insertRow();
 void printMarksheet();
 void writeOutputFile(const Marksheet& sheet);
@@ -82,12 +82,111 @@ void createFile(){
 void showMarkbook(){
   cout<<"x function called\n";
 }
-void createMarksheet(){
-  cout<<"y function called\n";
+void createMarksheet(Marksheet& variable, string statement)
+{
+  if (variable.isCreated == true) //test if marksheet is already created or not
+  {
+      cout << " Error, marksheet exists" << endl;
+      return;
+  }
+  size_t start = 16; //start position is after CREATE MARKSHEET
+  size_t end = statement.find('(', start);
+  if (end == string::npos)
+  {
+      cout << "Error, invalid marksheet name. \n";
+      return;
+  }
+  string name = trim(statement.substr(start, end - start));
+  if (name.empty())
+  {
+      cout << "Error, missing marksheet name. \n";
+      return;
+  }
+  size_t pos = statement.find('{');
+  size_t endPos = statement.find('}');
+  if (pos == string::npos || endPos == string::npos || pos >= endPos)
+  {
+      cout << "Error, invalid column definitions. \n";
+      return;
+  }
+  pos++;
+  while (pos < endPos) // accurately find where the columns start and stops in fileInput.ms
+  {
+      size_t q1 = statement.find ('"',pos);
+      if (q1 == string::npos || q1 >= endPos)
+        break;
+
+      size_t q2 = statement.find ('"',q1+1);
+      if (q2 == string::npos || q2 >= endPos)
+        break;
+
+        size_t colon = statement.find (':',q2+1);
+      if (colon == string::npos || colon >= endPos)
+        break;
+
+        size_t q3 = statement.find ('"',colon+1);
+      if (q3 == string::npos || q3 >= endPos)
+        break;
+
+        size_t q4 = statement.find ('"',q3+1);
+      if (q4 == string::npos || q4 >= endPos)
+        break;
+
+        string columnName = statement.substr(q1+1, q2-q1-1);
+        string columnType = statement.substr(q3+1, q4-q3-1);
+        variable.colName.push_back(columnName);
+        variable.colType.push_back(columnType);
+        pos = q4+1;
+  }
+  if (variable.colName.empty())
+  {
+      cout << "Error, no columns found. \n";
+      return;
+  }
+  if (variable.colName.size() > MAX_COLUMNS)
+      {
+          variable.colName.clear();
+          variable.colType.clear();
+          cout << "Error, maximum 10 columns allowed. \n";
+          return;
+      }
+  for (int i = 0; i < variable.colType.size(); i++) // check if column type is correct or not
+    {
+        if (variable.colType[i] != "str" &&
+            variable.colType[i] != "int")
+                {
+                    variable.colName.clear();
+                    variable.colType.clear();
+                    cout << "Error, invalid data type. \n";
+                    return;
+                }
+    }
+    variable.sheetName = name;
+    variable.isCreated = true;
+    cout << "Marksheet created sucessfully \n";
 }
-void showMarksheet(){
-  cout<<"z function called\n";
+
+void showMarksheet(Marksheet& variable) // test display to make sure createMarksheet works, replace later
+{
+    if (variable.isCreated == false)
+    {
+        cout << "Error, no marksheet exists.\n";
+        return;
+    }
+
+    cout << "\nMarksheet Name: " << variable.sheetName << endl;
+    cout << "-----------------------------------\n";
+
+    for (int i = 0; i < variable.colName.size(); i++)
+    {
+        cout << variable.colName[i] << " : "
+             << variable.colType[i] << endl;
+    }
+
+    cout << "-----------------------------------\n";
 }
+
+
 void insertRow(){
   cout<<"a function called\n";
 }
@@ -112,10 +211,10 @@ void executeStatement(Marksheet& sheet,string statement){
         showMarkbook();
     }
     else if (statement.find("CREATE MARKSHEET")==0){
-        createMarksheet();
+        createMarksheet(sheet, statement);
     }
     else if (statement.find("MARKSHEET") ==0){
-        showMarksheet();
+        showMarksheet(sheet);
     }
     else if(statement.find("INSERT INTO")==0){
         insertRow();
