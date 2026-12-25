@@ -7,7 +7,7 @@
 // Member_1: 262UC252CH | BRYAN YEOH TECK HONG  | bryanyeoh2007@gmail.com | 018-3250096
 // Member_2: 262UC251WR | PHUA YEW ZHIAN  | yewzhianphua@gmail.com |
 // Member_3: 262UC251RR | RYAN TAN CHIAN REN | ryantancr@gmail.com | 011-37468534
-// Member_4: 262UC251G8 | HOONG SIANG ENG  | xiangdidi@gmail.com | PHONE
+// Member_4: 262UC251G8 | HOONG SIANG ENG  | xiangdidi@gmail.com | 011-12145077
 // *********************************************************
 // Task Distribution
 // BRYAN YEOH TECK HONG:   MARKBOOKS, CREATE MARKSHEET, MARKSHEETS, str/int types, 10-column limit
@@ -38,7 +38,7 @@ struct Marksheet{
 };
 
 //void
-void createFile();
+void createFile(Marksheet& sheet, const string& statement);
 void showMarkbook(Marksheet& sheet);
 void createMarksheet(Marksheet& sheet, string statement);
 void showMarksheet(Marksheet& sheet);
@@ -83,9 +83,38 @@ int main (){
     return 0;
 }
 
-void createFile(){
-  cout<<"createFile function called\n";
+void createFile(Marksheet& sheet, const string& statement) {
+    const string keyword = "CREATE FILE ";
+    size_t pos = statement.find(keyword);
+
+    if (pos == string::npos) {
+        addOutput(sheet, "Error: Invalid CREATE FILE statement.");
+        return;
+    }
+
+    string fileName = statement.substr(pos + keyword.length());
+
+    // 去掉末尾的分号、空格、换行符
+    while (!fileName.empty() &&
+           (fileName.back() == ';' || fileName.back() == ' ' ||
+            fileName.back() == '\r' || fileName.back() == '\t')) {
+        fileName.pop_back();
+    }
+
+    // 去掉开头的空格
+    size_t firstChar = fileName.find_first_not_of(" \t");
+    if (firstChar != string::npos) {
+        fileName = fileName.substr(firstChar);
+    }
+
+    if (fileName.empty()) {
+        addOutput(sheet, "Error: Output filename is missing.");
+        return;
+    }
+
+    sheet.outputFileName = fileName;
 }
+
 void showMarkbook(Marksheet& sheet){
     addOutput(sheet,filesystem::absolute(sheet.markbookName).string());
 }
@@ -311,10 +340,47 @@ void printMarksheet(Marksheet& variable) {
         cout <<(r+1)<<","<<line<< "\n";
         variable.outputLine.push_back(line);
     }
+
+    // Store marksheet in CSV format into outputLine (NO column letters or row numbers)
+    string headerLine = "";
+    for (size_t i = 0; i < variable.colName.size(); i++) {
+        headerLine += variable.colName[i];
+        if (i + 1 < variable.colName.size()) {
+            headerLine += ",";
+        }
+    }
+    variable.outputLine.push_back(headerLine);
+
+    for (size_t r = 0; r < variable.row.size(); r++) {
+        string dataLine = "";
+        for (size_t c = 0; c < variable.row[r].size(); c++) {
+            dataLine += variable.row[r][c];
+            if (c + 1 < variable.row[r].size()) {
+                dataLine += ",";
+            }
+        }
+        variable.outputLine.push_back(dataLine);
+    }
 }
 
-void writeOutputFile(const Marksheet& sheet){
-  cout<<"c function called\n";
+// Write all buffered lines in sheet.outputLine to sheet.outputFileName
+void writeOutputFile(const Marksheet& sheet) {
+    if (sheet.outputFileName.empty()) {
+        cout << "Error: Output file not created (missing CREATE FILE).\n";
+        return;
+    }
+
+    ofstream outFile(sheet.outputFileName);
+    if (!outFile.is_open()) {
+        cout << "Error: Could not open output file " << sheet.outputFileName << "\n";
+        return;
+    }
+
+    for (size_t i = 0; i < sheet.outputLine.size(); i++) {
+        outFile << sheet.outputLine[i] << "\n";
+    }
+
+    outFile.close();
 }
 
 //Return True when char == (space, tab, line) end
@@ -325,7 +391,7 @@ void executeStatement(Marksheet& sheet,string statement){
     cout<< "> "<< statement<< endl;
     sheet.outputLine.push_back("> "+ statement);
     if (statement.find("CREATE FILE")==0){
-        createFile();
+        createFile(sheet, statement);
     }
     else if (statement.find("MARKBOOKS")==0){
         showMarkbook(sheet);
