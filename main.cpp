@@ -43,7 +43,7 @@ void showMarkbook(Marksheet& sheet);
 void createMarksheet(Marksheet& sheet, string statement);
 void showMarksheet(Marksheet& sheet);
 void insertRow(Marksheet& variable, const string& statement);
-void printMarksheet(const Marksheet& variable);
+void printMarksheet(Marksheet& variable);
 void writeOutputFile(const Marksheet& sheet);
 bool is_Blank(char B);
 void executeStatement(Marksheet& sheet,string statement);
@@ -197,7 +197,7 @@ void showMarksheet(Marksheet& sheet)
 void insertRow(Marksheet& variable, const string& statement) {
     // stop if marksheet is not created yet
     if (!variable.isCreated) {
-        cout << "Error: Marksheet not created.\n";
+        addOutput(variable,"Error: Marksheet not created.");
         return;
     }
 
@@ -205,7 +205,7 @@ void insertRow(Marksheet& variable, const string& statement) {
     size_t start = statement.find('[');
     size_t end = statement.find(']');
     if (start == string::npos || end == string::npos || end <= start) {
-        cout << "Error: Invalid INSERT format.\n";
+        addOutput(variable,"Error: Invalid INSERT format.");
         return;
     }
 
@@ -220,7 +220,7 @@ void insertRow(Marksheet& variable, const string& statement) {
 
     // check if value count matches number of columns
     if (newRow.size() != variable.colName.size()) {
-        cout << "Error: Column count does not match.\n";
+        addOutput(variable,"Error: Column count does not match.");
         return;
     }
     // check each value matches its column type ("str" or "int")
@@ -238,7 +238,7 @@ void insertRow(Marksheet& variable, const string& statement) {
         if (variable.colType[i] == "str") {
             // string value must start and end with double quotes
             if (val.size() < 2 || val[0] != '"' || val[val.size() - 1] != '"') {
-                cout << "Error: Invalid string value.\n";
+                addOutput(variable,"Error: Invalid string value.");
                 return;
             }
             // remove the opening and closing quotes
@@ -247,20 +247,20 @@ void insertRow(Marksheet& variable, const string& statement) {
         else if (variable.colType[i] == "int") {
             // integer value must contain only digits (optional '-' at front)
             if (val.empty()) {
-                cout << "Error: Invalid integer value.\n";
+                addOutput(variable,"Error: Invalid integer value.");
                 return;
             }
             size_t j = 0;
             if (val[0] == '-') {
                 if (val.size() == 1) {
-                    cout << "Error: Invalid integer value.\n";
+                    addOutput(variable,"Error: Invalid integer value.");
                     return;
                 }
                 j = 1;
             }
             for (; j < val.size(); j++) {
                 if (val[j] < '0' || val[j] > '9') {
-                    cout << "Error: Invalid integer value.\n";
+                    addOutput(variable,"Error: Invalid integer value.");
                     return;
                 }
             }
@@ -274,10 +274,10 @@ void insertRow(Marksheet& variable, const string& statement) {
 // Prints the marksheet on screen with column letters (A, B, C...) and row numbers (0, 1, 2...)
 // Input: variable (the marksheet data)
 // Output: displays the table on screen, or an error if no marksheet exists
-void printMarksheet(const Marksheet& variable) {
+void printMarksheet(Marksheet& variable) {
     // stop if marksheet is not created yet
     if (!variable.isCreated || variable.colName.empty()) {
-        cout << "Error: Marksheet not created.\n";
+        addOutput(variable,"Error: Marksheet not created.");
         return;
     }
 
@@ -289,19 +289,27 @@ void printMarksheet(const Marksheet& variable) {
     cout << "\n";
 
     // print column names on row 0
-    cout << "0";
-    for (size_t i = 0; i < variable.colName.size(); i++) {
-        cout << "," << variable.colName[i];
+    string line;
+    for (size_t i=0; i< variable.colName.size();i++){
+        if (i>0){
+            line+=",";
+        }
+        line += variable.colName[i];
     }
-    cout << "\n";
+    cout<<"0,"<< line << "\n";
+    variable.outputLine.push_back(line);
 
     // print each student row starting from row 1
     for (size_t r = 0; r < variable.row.size(); r++) {
-        cout << (r + 1);
+        line = "";
         for (size_t c = 0; c < variable.row[r].size(); c++) {
-            cout << "," << variable.row[r][c];
+            if (c>0){
+                line += ",";
+            }
+            line+=variable.row[r][c];
         }
-        cout << "\n";
+        cout <<(r+1)<<","<<line<< "\n";
+        variable.outputLine.push_back(line);
     }
 }
 
