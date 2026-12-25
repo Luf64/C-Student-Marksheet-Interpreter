@@ -94,14 +94,14 @@ void createFile(Marksheet& sheet, const string& statement) {
 
     string fileName = statement.substr(pos + keyword.length());
 
-    // 去掉末尾的分号、空格、换行符
+
     while (!fileName.empty() &&
            (fileName.back() == ';' || fileName.back() == ' ' ||
             fileName.back() == '\r' || fileName.back() == '\t')) {
         fileName.pop_back();
     }
 
-    // 去掉开头的空格
+    
     size_t firstChar = fileName.find_first_not_of(" \t");
     if (firstChar != string::npos) {
         fileName = fileName.substr(firstChar);
@@ -341,7 +341,7 @@ void printMarksheet(Marksheet& variable) {
         variable.outputLine.push_back(line);
     }
 
-    // Store marksheet in CSV format into outputLine (NO column letters or row numbers)
+    // Store marksheet in CSV format into outputLine
     string headerLine = "";
     for (size_t i = 0; i < variable.colName.size(); i++) {
         headerLine += variable.colName[i];
