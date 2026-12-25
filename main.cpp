@@ -218,7 +218,50 @@ void insertRow(Marksheet& variable, const string& statement) {
         cout << "Error: Column count does not match.\n";
         return;
     }
+    // check each value matches its column type ("str" or "int")
+    for (size_t i = 0; i < newRow.size(); i++) {
+        string val = newRow[i];
 
+        // remove extra spaces at the start and end
+        while (!val.empty() && (val[0] == ' ' || val[0] == '\t')) {
+            val.erase(0, 1);
+        }
+        while (!val.empty() && (val[val.size() - 1] == ' ' || val[val.size() - 1] == '\t')) {
+            val.erase(val.size() - 1, 1);
+        }
+
+        if (variable.colType[i] == "str") {
+            // string value must start and end with double quotes
+            if (val.size() < 2 || val[0] != '"' || val[val.size() - 1] != '"') {
+                cout << "Error: Invalid string value.\n";
+                return;
+            }
+            // remove the opening and closing quotes
+            newRow[i] = val.substr(1, val.size() - 2);
+        }
+        else if (variable.colType[i] == "int") {
+            // integer value must contain only digits (optional '-' at front)
+            if (val.empty()) {
+                cout << "Error: Invalid integer value.\n";
+                return;
+            }
+            size_t j = 0;
+            if (val[0] == '-') {
+                if (val.size() == 1) {
+                    cout << "Error: Invalid integer value.\n";
+                    return;
+                }
+                j = 1;
+            }
+            for (; j < val.size(); j++) {
+                if (val[j] < '0' || val[j] > '9') {
+                    cout << "Error: Invalid integer value.\n";
+                    return;
+                }
+            }
+            newRow[i] = val;
+        }
+    }
     // add the new row into variable.row
     variable.row.push_back(newRow);
 }
