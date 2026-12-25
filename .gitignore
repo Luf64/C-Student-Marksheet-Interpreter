@@ -1,0 +1,5 @@
+*.exe
+*.log
+*.tmp
+*.o
+fileOutput*.txt

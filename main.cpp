@@ -16,24 +16,12 @@
 // HOONG SIANG ENG: CREATE FILE, store output in a vector, write the output file (no letters or row numbers)
 // *********************************************************
 
-
 #include <iostream>
 #include <string>
 #include <fstream>
 #include <vector>
 #include <sstream>
 using namespace std;
-
-/* Function needed
-  Read, Output and Write file
-  Create markbook and view markbook name
-  Create marksheet and view marksheet name
-  Marksheet: Student name, Student ID, Subject, Marks
-  Marksheet Datas types: str, int (Max 10 columns)
-  Insert student row to marksheet then view in csv mode
-  Update/ Drop student rows and view marksheet
-  Count and output length of student rows in the marksheet
-*/
 
 const int MAX_COLUMNS = 10;
 
@@ -48,38 +36,155 @@ struct Marksheet{
   vector<vector<string>> row;
 };
 
+//void
+void createFile();
+void showMarkbook();
+void createMarksheet(Marksheet& variable, string statement);
+void showMarksheet(Marksheet& variable);
 void insertRow(Marksheet& variable, const string& statement);
 void printMarksheet(const Marksheet& variable);
-void writeOutputFile(const Marksheet& variable);
+void writeOutputFile(const Marksheet& sheet);
+bool is_Blank(char B);
+void executeStatement(Marksheet& sheet,string statement);
 
 int main (){
-    Marksheet variable;
-    variable.markbookName = "fileInput.ms";
-    ifstream inputFile(variable.markbookName);
-    if (!inputFile){
-      cout<<"Error: File "<< variable.markbookName << "not found.\n";
+    Marksheet sheet;
+    sheet.markbookName = "fileInput.ms";
+    ifstream inputFile(sheet.markbookName);
+    if (!inputFile)
+    {
+      cout<<"Error: File "<< sheet.markbookName << "not found.\n";
       return 1;
     }
-    //Read and call here, my part (Phua)
-    writeOutputFile(variable);
+    cout << "Input file opened successfully \n";
+    string line, statement;
+    while (getline(inputFile,line)){
+        if (line.empty()){
+            continue;
+        }
+        if (! statement.empty()){
+            statement += '\n';
+        }
+        statement +=line;
+        if (line.find(';')!= string::npos){
+            executeStatement(sheet,statement);
+            statement.clear();
+        }
+    }
+    writeOutputFile(sheet);
     return 0;
 }
 
 void createFile(){
-  cout<<"writeOutputFile function called\n";// change inside and also & variable
+  cout<<"createFile function called\n";
 }
-
 void showMarkbook(){
-  cout<<"writeOutputFile function called\n";// change inside and also & variable
+  cout<<"x function called\n";
+}
+void createMarksheet(Marksheet& variable, string statement)
+{
+  if (variable.isCreated == true) //test if marksheet is already created or not
+  {
+      cout << " Error, marksheet exists" << endl;
+      return;
+  }
+  size_t start = 16; //start position is after CREATE MARKSHEET
+  size_t end = statement.find('(', start);
+  if (end == string::npos)
+  {
+      cout << "Error, invalid marksheet name. \n";
+      return;
+  }
+  string name = statement.substr(start, end - start);
+  if (name.empty())
+  {
+      cout << "Error, missing marksheet name. \n";
+      return;
+  }
+  size_t pos = statement.find('{');
+  size_t endPos = statement.find('}');
+  if (pos == string::npos || endPos == string::npos || pos >= endPos)
+  {
+      cout << "Error, invalid column definitions. \n";
+      return;
+  }
+  pos++;
+  while (pos < endPos) // accurately find where the columns start and stops in fileInput.ms
+  {
+      size_t q1 = statement.find ('"',pos);
+      if (q1 == string::npos || q1 >= endPos)
+        break;
+
+      size_t q2 = statement.find ('"',q1+1);
+      if (q2 == string::npos || q2 >= endPos)
+        break;
+
+        size_t colon = statement.find (':',q2+1);
+      if (colon == string::npos || colon >= endPos)
+        break;
+
+        size_t q3 = statement.find ('"',colon+1);
+      if (q3 == string::npos || q3 >= endPos)
+        break;
+
+        size_t q4 = statement.find ('"',q3+1);
+      if (q4 == string::npos || q4 >= endPos)
+        break;
+
+        string columnName = statement.substr(q1+1, q2-q1-1);
+        string columnType = statement.substr(q3+1, q4-q3-1);
+        variable.colName.push_back(columnName);
+        variable.colType.push_back(columnType);
+        pos = q4+1;
+  }
+  if (variable.colName.empty())
+  {
+      cout << "Error, no columns found. \n";
+      return;
+  }
+  if (variable.colName.size() > MAX_COLUMNS)
+      {
+          variable.colName.clear();
+          variable.colType.clear();
+          cout << "Error, maximum 10 columns allowed. \n";
+          return;
+      }
+  for (int i = 0; i < variable.colType.size(); i++) // check if column type is correct or not
+    {
+        if (variable.colType[i] != "str" &&
+            variable.colType[i] != "int")
+                {
+                    variable.colName.clear();
+                    variable.colType.clear();
+                    cout << "Error, invalid data type. \n";
+                    return;
+                }
+    }
+    variable.sheetName = name;
+    variable.isCreated = true;
+    cout << "Marksheet created sucessfully \n";
 }
 
-void createMarksheet(){
-  cout<<"writeOutputFile function called\n";// change inside and also & variable
+void showMarksheet(Marksheet& variable) // test display to make sure createMarksheet works, replace later
+{
+    if (variable.isCreated == false)
+    {
+        cout << "Error, no marksheet exists.\n";
+        return;
+    }
+
+    cout << "\nMarksheet Name: " << variable.sheetName << endl;
+    cout << "-----------------------------------\n";
+
+    for (int i = 0; i < variable.colName.size(); i++)
+    {
+        cout << variable.colName[i] << " : "
+             << variable.colType[i] << endl;
+    }
+
+    cout << "-----------------------------------\n";
 }
 
-void showMarksheet(){
-  cout<<"writeOutputFile function called\n";// change inside and also & variable
-}
 
 // Inserts a new student row into the marksheet from an INSERT statement
 // Input: variable (the marksheet data), statement (the INSERT command text)
@@ -152,6 +257,36 @@ void printMarksheet(const Marksheet& variable) {
     }
 }
 
-void writeOutputFile(const Marksheet& variable){
-  cout<<"writeOutputFile function called\n";
+void writeOutputFile(const Marksheet& sheet){
+  cout<<"c function called\n";
+}
+
+//Return True when char == (space, tab, line) end
+bool is_Blank(char B){
+    return B == ' '||B == '\t' || B == '\r'|| B == '\n';
+}
+void executeStatement(Marksheet& sheet,string statement){
+    cout<< "> "<< statement<< endl;
+    sheet.outputLine.push_back("> "+ statement);
+    if (statement.find("CREATE FILE")==0){
+        createFile();
+    }
+    else if (statement.find("MARKBOOKS")==0){
+        showMarkbook();
+    }
+    else if (statement.find("CREATE MARKSHEET")==0){
+        createMarksheet(sheet, statement);
+    }
+    else if (statement.find("MARKSHEET") ==0){
+        showMarksheet(sheet);
+    }
+    else if(statement.find("INSERT INTO")==0){
+        insertRow(sheet, statement);
+    }
+    else if(statement.find ("PRINT")==0){
+        printMarksheet(sheet);
+    }
+    else{
+        cout<<"Error: Unknown statement.\n"<< endl;
+    }
 }
