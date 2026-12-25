@@ -39,9 +39,9 @@ struct Marksheet{
 
 //void
 void createFile();
-void showMarkbook();
+void showMarkbook(Marksheet& sheet);
 void createMarksheet();
-void showMarksheet(Marksheet& variable, string statement);
+void showMarksheet(Marksheet& sheet, string statement);
 void insertRow();
 void printMarksheet();
 void writeOutputFile(const Marksheet& sheet);
@@ -79,12 +79,13 @@ int main (){
 void createFile(){
   cout<<"createFile function called\n";
 }
-void showMarkbook(){
-  cout<<"x function called\n";
-}
-void createMarksheet(Marksheet& variable, string statement)
+void showMarkbook(Marksheet& sheet)
 {
-  if (variable.isCreated == true) //test if marksheet is already created or not
+  cout<< sheet.markbookName << endl;
+}
+void createMarksheet(Marksheet& sheet, string statement)
+{
+  if (sheet.isCreated == true) //test if marksheet is already created or not
   {
       cout << " Error, marksheet exists" << endl;
       return;
@@ -134,53 +135,53 @@ void createMarksheet(Marksheet& variable, string statement)
 
         string columnName = statement.substr(q1+1, q2-q1-1);
         string columnType = statement.substr(q3+1, q4-q3-1);
-        variable.colName.push_back(columnName);
-        variable.colType.push_back(columnType);
+        sheet.colName.push_back(columnName);
+        sheet.colType.push_back(columnType);
         pos = q4+1;
   }
-  if (variable.colName.empty())
+  if (sheet.colName.empty())
   {
       cout << "Error, no columns found. \n";
       return;
   }
-  if (variable.colName.size() > MAX_COLUMNS)
+  if (sheet.colName.size() > MAX_COLUMNS)
       {
-          variable.colName.clear();
-          variable.colType.clear();
+          sheet.colName.clear();
+          sheet.colType.clear();
           cout << "Error, maximum 10 columns allowed. \n";
           return;
       }
-  for (int i = 0; i < variable.colType.size(); i++) // check if column type is correct or not
+  for (int i = 0; i < sheet.colType.size(); i++) // check if column type is correct or not
     {
-        if (variable.colType[i] != "str" &&
-            variable.colType[i] != "int")
+        if (sheet.colType[i] != "str" &&
+            sheet.colType[i] != "int")
                 {
-                    variable.colName.clear();
-                    variable.colType.clear();
+                    sheet.colName.clear();
+                    sheet.colType.clear();
                     cout << "Error, invalid data type. \n";
                     return;
                 }
     }
-    variable.sheetName = name;
-    variable.isCreated = true;
+    sheet.sheetName = name;
+    sheet.isCreated = true;
     cout << "Marksheet created sucessfully \n";
 }
 
-void showMarksheet(Marksheet& variable) // test display to make sure createMarksheet works, replace later
+void showMarksheet(Marksheet& sheet) // test display to make sure createMarksheet works, replace later
 {
-    if (variable.isCreated == false)
+    if (sheet.isCreated == false)
     {
         cout << "Error, no marksheet exists.\n";
         return;
     }
 
-    cout << "\nMarksheet Name: " << variable.sheetName << endl;
+    cout << "\nMarksheet Name: " << sheet.sheetName << endl;
     cout << "-----------------------------------\n";
 
-    for (int i = 0; i < variable.colName.size(); i++)
+    for (int i = 0; i < sheet.colName.size(); i++)
     {
-        cout << variable.colName[i] << " : "
-             << variable.colType[i] << endl;
+        cout << sheet.colName[i] << " : "
+             << sheet.colType[i] << endl;
     }
 
     cout << "-----------------------------------\n";
@@ -208,7 +209,7 @@ void executeStatement(Marksheet& sheet,string statement){
         createFile();
     }
     else if (statement.find("MARKBOOKS")==0){
-        showMarkbook();
+        showMarkbook(sheet);
     }
     else if (statement.find("CREATE MARKSHEET")==0){
         createMarksheet(sheet, statement);
