@@ -1,5 +1,3 @@
-
-
 // *********************************************************
 // Program: TT8L_G10_BryanYeohTeckHongL_HoongSiangEng_PhuaYewZhian_RyanTan.cpp
 // Course: CCP6114 Programming Fundamentals
@@ -8,7 +6,7 @@
 // Trimester: 2630
 // Member_1: 262UC252CH | BRYAN YEOH TECK HONG  | bryanyeoh2007@gmail.com | 018-3250096
 // Member_2: 262UC251WR | PHUA YEW ZHIAN  | yewzhianphua@gmail.com |
-// Member_3: 262UC251RR | RYAN TAN CHIAN REN | ryantancr@gmail.com | PHONE
+// Member_3: 262UC251RR | RYAN TAN CHIAN REN | ryantancr@gmail.com | 011-37468534
 // Member_4: 262UC251G8 | HOONG SIANG ENG  | xiangdidi@gmail.com | PHONE
 // *********************************************************
 // Task Distribution
@@ -22,6 +20,7 @@
 #include <string>
 #include <fstream>
 #include <vector>
+#include <sstream>
 #include <filesystem>
 using namespace std;
 
@@ -43,8 +42,8 @@ void createFile();
 void showMarkbook(Marksheet& sheet);
 void createMarksheet(Marksheet& sheet, string statement);
 void showMarksheet(Marksheet& sheet);
-void insertRow();
-void printMarksheet();
+void insertRow(Marksheet& variable, const string& statement);
+void printMarksheet(const Marksheet& variable);
 void writeOutputFile(const Marksheet& sheet);
 bool is_Blank(char B);
 void executeStatement(Marksheet& sheet,string statement);
@@ -177,7 +176,6 @@ void createMarksheet(Marksheet& sheet, string statement)
     }
     sheet.sheetName = name;
     sheet.isCreated = true;
-    addOutput(sheet,"Marksheet created sucessfully.");
 }
 
 void showMarksheet(Marksheet& sheet)
@@ -193,12 +191,120 @@ void showMarksheet(Marksheet& sheet)
 }
 
 
-void insertRow(){
-  cout<<"a function called\n";
+// Inserts a new student row into the marksheet from an INSERT statement
+// Input: variable (the marksheet data), statement (the INSERT command text)
+// Output: adds the row to variable.row, or prints an error if invalid
+void insertRow(Marksheet& variable, const string& statement) {
+    // stop if marksheet is not created yet
+    if (!variable.isCreated) {
+        cout << "Error: Marksheet not created.\n";
+        return;
+    }
+
+    // find '[' and ']' in statement
+    size_t start = statement.find('[');
+    size_t end = statement.find(']');
+    if (start == string::npos || end == string::npos || end <= start) {
+        cout << "Error: Invalid INSERT format.\n";
+        return;
+    }
+
+    // cut out the text inside [...] and split by ','
+    string content = statement.substr(start + 1, end - start - 1);
+    vector<string> newRow;
+    stringstream ss(content);
+    string item;
+    while (getline(ss, item, ',')) {
+        newRow.push_back(item);
+    }
+
+    // check if value count matches number of columns
+    if (newRow.size() != variable.colName.size()) {
+        cout << "Error: Column count does not match.\n";
+        return;
+    }
+    // check each value matches its column type ("str" or "int")
+    for (size_t i = 0; i < newRow.size(); i++) {
+        string val = newRow[i];
+
+        // remove extra spaces at the start and end
+        while (!val.empty() && (val[0] == ' ' || val[0] == '\t')) {
+            val.erase(0, 1);
+        }
+        while (!val.empty() && (val[val.size() - 1] == ' ' || val[val.size() - 1] == '\t')) {
+            val.erase(val.size() - 1, 1);
+        }
+
+        if (variable.colType[i] == "str") {
+            // string value must start and end with double quotes
+            if (val.size() < 2 || val[0] != '"' || val[val.size() - 1] != '"') {
+                cout << "Error: Invalid string value.\n";
+                return;
+            }
+            // remove the opening and closing quotes
+            newRow[i] = val.substr(1, val.size() - 2);
+        }
+        else if (variable.colType[i] == "int") {
+            // integer value must contain only digits (optional '-' at front)
+            if (val.empty()) {
+                cout << "Error: Invalid integer value.\n";
+                return;
+            }
+            size_t j = 0;
+            if (val[0] == '-') {
+                if (val.size() == 1) {
+                    cout << "Error: Invalid integer value.\n";
+                    return;
+                }
+                j = 1;
+            }
+            for (; j < val.size(); j++) {
+                if (val[j] < '0' || val[j] > '9') {
+                    cout << "Error: Invalid integer value.\n";
+                    return;
+                }
+            }
+            newRow[i] = val;
+        }
+    }
+    // add the new row into variable.row
+    variable.row.push_back(newRow);
 }
-void printMarksheet(){
-  cout<<"b function called\n";
+
+// Prints the marksheet on screen with column letters (A, B, C...) and row numbers (0, 1, 2...)
+// Input: variable (the marksheet data)
+// Output: displays the table on screen, or an error if no marksheet exists
+void printMarksheet(const Marksheet& variable) {
+    // stop if marksheet is not created yet
+    if (!variable.isCreated || variable.colName.empty()) {
+        cout << "Error: Marksheet not created.\n";
+        return;
+    }
+
+    // print column letters: -,A,B,C,...
+    cout << "-";
+    for (size_t i = 0; i < variable.colName.size(); i++) {
+        cout << "," << char('A' + i);
+    }
+    cout << "\n";
+
+    // print column names on row 0
+    cout << "0";
+    for (size_t i = 0; i < variable.colName.size(); i++) {
+        cout << "," << variable.colName[i];
+    }
+    cout << "\n";
+
+    // print each student row starting from row 1
+    for (size_t r = 0; r < variable.row.size(); r++) {
+        cout << (r + 1);
+        for (size_t c = 0; c < variable.row[r].size(); c++) {
+            cout << "," << variable.row[r][c];
+        }
+        cout << "\n";
+    }
 }
+
 void writeOutputFile(const Marksheet& sheet){
   cout<<"c function called\n";
 }
@@ -223,10 +329,10 @@ void executeStatement(Marksheet& sheet,string statement){
         showMarksheet(sheet);
     }
     else if(statement.find("INSERT INTO")==0){
-        insertRow();
+        insertRow(sheet, statement);
     }
     else if(statement.find ("PRINT")==0){
-        printMarksheet();
+        printMarksheet(sheet);
     }
     else{
         addOutput(sheet,"Error: Unknown statement.");
