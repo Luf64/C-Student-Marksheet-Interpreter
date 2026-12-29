@@ -101,7 +101,7 @@ void createFile(Marksheet& sheet, const string& statement) {
         fileName.pop_back();
     }
 
-    
+
     size_t firstChar = fileName.find_first_not_of(" \t");
     if (firstChar != string::npos) {
         fileName = fileName.substr(firstChar);
@@ -240,6 +240,11 @@ void insertRow(Marksheet& variable, const string& statement) {
 
     // cut out the text inside [...] and split by ','
     string content = statement.substr(start + 1, end - start - 1);
+    size_t last = content.find_last_not_of(" \t\r\n");
+    if (last != string::npos && content[last] == ','){
+        addOutput(variable, "Error: Invalid INSERT format");
+        return;
+    }
     vector<string> newRow;
     stringstream ss(content);
     string item;
@@ -328,38 +333,16 @@ void printMarksheet(Marksheet& variable) {
     cout<<"0,"<< line << "\n";
     variable.outputLine.push_back(line);
 
-    // print each student row starting from row 1
     for (size_t r = 0; r < variable.row.size(); r++) {
         line = "";
         for (size_t c = 0; c < variable.row[r].size(); c++) {
-            if (c>0){
-                line += ",";
+            if(c>0){
+                line +=",";
             }
             line+=variable.row[r][c];
         }
-        cout <<(r+1)<<","<<line<< "\n";
+        cout<<(r+1)<<","<<line<<"\n";
         variable.outputLine.push_back(line);
-    }
-
-    // Store marksheet in CSV format into outputLine
-    string headerLine = "";
-    for (size_t i = 0; i < variable.colName.size(); i++) {
-        headerLine += variable.colName[i];
-        if (i + 1 < variable.colName.size()) {
-            headerLine += ",";
-        }
-    }
-    variable.outputLine.push_back(headerLine);
-
-    for (size_t r = 0; r < variable.row.size(); r++) {
-        string dataLine = "";
-        for (size_t c = 0; c < variable.row[r].size(); c++) {
-            dataLine += variable.row[r][c];
-            if (c + 1 < variable.row[r].size()) {
-                dataLine += ",";
-            }
-        }
-        variable.outputLine.push_back(dataLine);
     }
 }
 
@@ -403,10 +386,27 @@ void executeStatement(Marksheet& sheet,string statement){
         showMarksheet(sheet);
     }
     else if(statement.find("INSERT INTO")==0){
-        insertRow(sheet, statement);
+        stringstream words(statement);
+        string first, second, name;
+        words>> first>> second>> name;
+        if (sheet.isCreated && name != sheet.sheetName){
+            addOutput(sheet,"Error: Unknown marksheet name. ");
+        }else{
+            insertRow(sheet, statement);
+        }
     }
     else if(statement.find ("PRINT")==0){
-        printMarksheet(sheet);
+        stringstream words(statement);
+        string first, name;
+        words>> first>> name;
+        if (!name.empty() && name.back()==';'){
+            name.pop_back();
+        }
+        if(sheet.isCreated&& name!= sheet.sheetName){
+            addOutput(sheet, "Error: Unknown marksheet name");
+        }else{
+            printMarksheet(sheet);
+        }
     }
     else{
         addOutput(sheet,"Error: Unknown statement.");
